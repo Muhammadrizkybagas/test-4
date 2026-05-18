@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSB Digital PMB Ecosystem Mind Map</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0a0e1a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page-header {
+    text-align: center;
+    padding: 28px 20px 16px;
+    background: linear-gradient(180deg, #0d1226 0%, transparent 100%);
+  }
+  .page-header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  .page-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid #1e293b;
+    background: #111827;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+  }
+  .tab-btn:hover { border-color: #334155; color: #94a3b8; }
+  .tab-btn.active { color: #fff; border-color: transparent; }
+  .tab-btn.t1.active { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+  .tab-btn.t2.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+  .tab-btn.t3.active { background: linear-gradient(135deg, #10b981, #0ea5e9); }
+
+  .map-container {
+    display: none;
+    padding: 0 16px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .map-container.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Center Hub */
+  .hub {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .hub-card {
+    padding: 18px 36px;
+    border-radius: 16px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .hub-card .hub-icon { font-size: 22px; margin-bottom: 6px; }
+  .hub-card .hub-title { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; margin-bottom: 4px; }
+  .hub-card .hub-name { font-size: 15px; font-weight: 700; }
+
+  /* Grid of 6 categories */
+  .branches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .branches { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 440px) {
+    .branches { grid-template-columns: 1fr; }
+  }
+
+  .branch-card {
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .branch-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .branch-header {
+    padding: 10px 14px 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .branch-icon { font-size: 16px; }
+  .branch-title { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .branch-items { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+
+  .item {
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.15s;
+    cursor: default;
+  }
+  .item:hover { background: rgba(255,255,255,0.07); }
+  .item-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    color: #cbd5e1;
+  }
+  .item-desc {
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #64748b;
+  }
+
+  /* === COLOR THEMES per tab === */
+
+  /* TAB 1: Chatbot – Blue/Cyan */
+  .t1 .hub-card { background: linear-gradient(135deg, #0c1d3a 0%, #0a1628 100%); border-color: #1e40af44; }
+  .t1 .hub-name { color: #60a5fa; }
+  .t1 .hub-title { color: #3b82f6; }
+
+  .t1 .cat1 .branch-header { background: linear-gradient(90deg, #1e3a5f22, transparent); border-bottom: 1px solid #1e40af33; }
+  .t1 .cat1 .branch-title { color: #60a5fa; }
+  .t1 .cat2 .branch-header { background: linear-gradient(90deg, #0d374022, transparent); border-bottom: 1px solid #0891b233; }
+  .t1 .cat2 .branch-title { color: #22d3ee; }
+  .t1 .cat3 .branch-header { background: linear-gradient(90deg, #1c274522, transparent); border-bottom: 1px solid #6366f133; }
+  .t1 .cat3 .branch-title { color: #a5b4fc; }
+  .t1 .cat4 .branch-header { background: linear-gradient(90deg, #0d3b2622, transparent); border-bottom: 1px solid #10b98133; }
+  .t1 .cat4 .branch-title { color: #34d399; }
+  .t1 .cat5 .branch-header { background: linear-gradient(90deg, #2d1b5522, transparent); border-bottom: 1px solid #8b5cf633; }
+  .t1 .cat5 .branch-title { color: #c084fc; }
+  .t1 .cat6 .branch-header { background: linear-gradient(90deg, #3b1a0822, transparent); border-bottom: 1px solid #f9731633; }
+  .t1 .cat6 .branch-title { color: #fb923c; }
+
+  /* TAB 2: Scoring – Purple/Pink */
+  .t2 .hub-card { background: linear-gradient(135deg, #1a0c2e 0%, #150a26 100%); border-color: #7c3aed44; }
+  .t2 .hub-name { color: #c084fc; }
+  .t2 .hub-title { color: #8b5cf6; }
+
+  .t2 .cat1 .branch-header { background: linear-gradient(90deg, #2d0f5522, transparent); border-bottom: 1px solid #7c3aed33; }
+  .t2 .cat1 .branch-title { color: #c084fc; }
+  .t2 .cat2 .branch-header { background: linear-gradient(90deg, #3d0d3022, transparent); border-bottom: 1px solid #db277733; }
+  .t2 .cat2 .branch-title { color: #f472b6; }
+  .t2 .cat3 .branch-header { background: linear-gradient(90deg, #1a1a4022, transparent); border-bottom: 1px solid #6366f133; }
+  .t2 .cat3 .branch-title { color: #818cf8; }
+  .t2 .cat4 .branch-header { background: linear-gradient(90deg, #0d374022, transparent); border-bottom: 1px solid #0891b233; }
+  .t2 .cat4 .branch-title { color: #38bdf8; }
+  .t2 .cat5 .branch-header { background: linear-gradient(90deg, #0d3b2622, transparent); border-bottom: 1px solid #10b98133; }
+  .t2 .cat5 .branch-title { color: #34d399; }
+  .t2 .cat6 .branch-header { background: linear-gradient(90deg, #3b1a0822, transparent); border-bottom: 1px solid #f9731633; }
+  .t2 .cat6 .branch-title { color: #fb923c; }
+
+  /* TAB 3: Dashboard – Teal/Green */
+  .t3 .hub-card { background: linear-gradient(135deg, #071c16 0%, #061410 100%); border-color: #059b6044; }
+  .t3 .hub-name { color: #34d399; }
+  .t3 .hub-title { color: #10b981; }
+
+  .t3 .cat1 .branch-header { background: linear-gradient(90deg, #0d3b2622, transparent); border-bottom: 1px solid #10b98133; }
+  .t3 .cat1 .branch-title { color: #34d399; }
+  .t3 .cat2 .branch-header { background: linear-gradient(90deg, #0d374022, transparent); border-bottom: 1px solid #0891b233; }
+  .t3 .cat2 .branch-title { color: #38bdf8; }
+  .t3 .cat3 .branch-header { background: linear-gradient(90deg, #1a1a4022, transparent); border-bottom: 1px solid #6366f133; }
+  .t3 .cat3 .branch-title { color: #a5b4fc; }
+  .t3 .cat4 .branch-header { background: linear-gradient(90deg, #1e3a5f22, transparent); border-bottom: 1px solid #1e40af33; }
+  .t3 .cat4 .branch-title { color: #60a5fa; }
+  .t3 .cat5 .branch-header { background: linear-gradient(90deg, #2d1b5522, transparent); border-bottom: 1px solid #8b5cf633; }
+  .t3 .cat5 .branch-title { color: #c084fc; }
+  .t3 .cat6 .branch-header { background: linear-gradient(90deg, #3b1a0822, transparent); border-bottom: 1px solid #f9731633; }
+  .t3 .cat6 .branch-title { color: #fb923c; }
+
+  .divider-connector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .divider-connector::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 1px;
+    height: 28px;
+    background: linear-gradient(180deg, rgba(99,102,241,0.5), rgba(99,102,241,0.05));
+  }
+
+  .reflective-box {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.1);
+    font-size: 11px;
+    color: #475569;
+    font-style: italic;
+    line-height: 1.6;
+    grid-column: 1 / -1;
+  }
+  .reflective-box span {
+    font-style: normal;
+    font-weight: 600;
+    color: #64748b;
+    margin-right: 6px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 0 16px 24px;
+  }
+  .legend-item {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Ekosistem PMB Digital ITSB</h1>
+  <h2>Mind Map Inovasi Terintegrasi</h2>
+  <p>3 inovasi utama · 6 dimensi per inovasi · Klik tab untuk eksplorasi</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn t1 active" onclick="switchTab(1)">🤖 Chatbot PMB</button>
+  <button class="tab-btn t2" onclick="switchTab(2)">📊 Smart Scoring</button>
+  <button class="tab-btn t3" onclick="switchTab(3)">📡 Admission Tracker</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>AI & Automation</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22d3ee"></div>Fitur Interaktif</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#a5b4fc"></div>UI / UX</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>Personalisasi</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c084fc"></div>Sosial & Komunitas</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fb923c"></div>Prototyping</div>
+</div>
+
+<!-- ===================== TAB 1: CHATBOT ===================== -->
+<div class="map-container t1 active" id="map1">
+  <div class="hub">
+    <div class="hub-card">
+      <div class="hub-icon">🤖</div>
+      <div class="hub-title">Inovasi 1 · Chatbot PMB</div>
+      <div class="hub-name">ITSB AUTO-ADMISSIONS</div>
+    </div>
+  </div>
+  <div class="divider-connector"></div>
+  <div class="branches">
+
+    <div class="branch-card cat1">
+      <div class="branch-header">
+        <span class="branch-icon">⚡</span>
+        <span class="branch-title">1. Teknologi Pintar (AI & Automation)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">AI Admission Assistant</div>
+          <div class="item-desc">Core NLP untuk menjawab FAQ pendaftaran & beasiswa 24/7 tanpa jeda.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Voice Note NLP Reader</div>
+          <div class="item-desc">Bot mampu mendeteksi & membalas pesan suara dari siswa secara otomatis.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Hybrid Human-Agent</div>
+          <div class="item-desc">Eskalasi otomatis ke tim WhatsApp marketing jika pertanyaan terlalu kompleks.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat2">
+      <div class="branch-header">
+        <span class="branch-icon">🎯</span>
+        <span class="branch-title">2. Fitur Interaktif (Engagement)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Interactive FAQ</div>
+          <div class="item-desc">Tombol Quick Reply untuk akses informasi biaya & jadwal secara instan.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Minat-Bakat Quiz Bot</div>
+          <div class="item-desc">Kuis singkat di chat untuk merekomendasikan program studi yang cocok.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Live Status Checker</div>
+          <div class="item-desc">Siswa cek posisi berkas secara mandiri langsung dari chat tanpa menghubungi admin.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat3">
+      <div class="branch-header">
+        <span class="branch-icon">📱</span>
+        <span class="branch-title">3. Antarmuka & UX (UI/UX)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Multi-Platform Widget</div>
+          <div class="item-desc">Chatbot terintegrasi di WhatsApp Business & Website ITSB secara mulus.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Gen-Z Friendly Copywriting</div>
+          <div class="item-desc">Gaya bahasa santai, responsif, dan menggunakan emoji hangat untuk Gen Z.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Bite-Sized Information</div>
+          <div class="item-desc">Informasi dikirim per poin pendek agar mudah dibaca dan tidak melelahkan.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat4">
+      <div class="branch-header">
+        <span class="branch-icon">👤</span>
+        <span class="branch-title">4. Konten Personalisasi</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Scholarship Simulator</div>
+          <div class="item-desc">Kalkulator beasiswa otomatis (100%, 90%, 80%) setelah siswa input nilai rapor.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Smart Automated Reminder</div>
+          <div class="item-desc">Pengingat berkas yang kurang dikirim secara personal ke WhatsApp siswa.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Major Testimonials</div>
+          <div class="item-desc">Otomatis mengirim brosur/cerita sukses alumni sesuai prodi yang diincar.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat5">
+      <div class="branch-header">
+        <span class="branch-icon">👥</span>
+        <span class="branch-title">5. Aspek Sosial & Komunitas</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Peer-to-Peer Link</div>
+          <div class="item-desc">Tombol langsung untuk terhubung ke grup "Kakak Asuh" (Mahasiswa Aktif).</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Shareable Achievement</div>
+          <div class="item-desc">Tombol pamer kelulusan bagi siswa lolos beasiswa ke Instagram/TikTok instan.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Countdown & Hype Section</div>
+          <div class="item-desc">Notifikasi "H-3 Penutupan Beasiswa" otomatis untuk memicu tindakan cepat.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat6">
+      <div class="branch-header">
+        <span class="branch-icon">📝</span>
+        <span class="branch-title">6. Langkah Selanjutnya (Prototyping)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Pick Practical Ideas</div>
+          <div class="item-desc">Menyusun database FAQ bersama tim marketing ITSB sebagai fondasi awal.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Combine & Prototype</div>
+          <div class="item-desc">Merancang alur percakapan (Conversation Flow) menggunakan Figma/Botmock.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflective-box">
+      <span>💭 Refleksi:</span>"Bagaimana membuat chatbot ini tetap terasa hangat tanpa kehilangan sentuhan personal?"
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 2: SCORING ===================== -->
+<div class="map-container t2" id="map2">
+  <div class="hub">
+    <div class="hub-card">
+      <div class="hub-icon">📊</div>
+      <div class="hub-title">Inovasi 2 · Sistem Skoring</div>
+      <div class="hub-name">ITSB SMART SCORING ENGINE</div>
+    </div>
+  </div>
+  <div class="divider-connector"></div>
+  <div class="branches">
+
+    <div class="branch-card cat1">
+      <div class="branch-header">
+        <span class="branch-icon">⚡</span>
+        <span class="branch-title">1. Teknologi Pintar (AI & Automation)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">ML Scoring Model</div>
+          <div class="item-desc">Algoritma XGBoost/Scikit-learn memproses nilai rapor, asal sekolah & jalur masuk otomatis.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Priority Tiering System</div>
+          <div class="item-desc">Mengklasifikasikan pendaftar ke kategori High, Medium, atau Low prioritas secara otomatis.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Automated Document Validation</div>
+          <div class="item-desc">Sistem pintar mendeteksi berkas masukan dan otomatis menilai kelengkapan kriteria pendaftar.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat2">
+      <div class="branch-header">
+        <span class="branch-icon">🎯</span>
+        <span class="branch-title">2. Fitur Interaktif (Engagement)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Scholarship Bracket Calculator</div>
+          <div class="item-desc">Siswa input nilai rapor → prediksi persentase beasiswa langsung (100%, 90%, 80%).</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Minimum Threshold Gate</div>
+          <div class="item-desc">Notifikasi interaktif memberi tahu jika nilai berada di bawah batas minimum beasiswa.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat3">
+      <div class="branch-header">
+        <span class="branch-icon">📱</span>
+        <span class="branch-title">3. Antarmuka & UX (UI/UX)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Clean Grading Input Form</div>
+          <div class="item-desc">Formulir digital simpel dan ramah pengguna untuk input nilai rapor per semester.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Eligibility Progress Ring</div>
+          <div class="item-desc">Indikator visual lingkaran persentase kemajuan yang menunjukkan tingkat kelayakan berkas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat4">
+      <div class="branch-header">
+        <span class="branch-icon">👤</span>
+        <span class="branch-title">4. Konten Personalisasi</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Personalized Scholarship Estimation</div>
+          <div class="item-desc">Penilaian kelayakan personal disesuaikan dengan nilai rapor & kombinasi jalur masuk.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Tailored Major Recommendation</div>
+          <div class="item-desc">Sistem otomatis merekomendasikan prodi alternatif berdasarkan nilai rapor tertinggi.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat5">
+      <div class="branch-header">
+        <span class="branch-icon">👥</span>
+        <span class="branch-title">5. Aspek Sosial & Komunitas</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">School Weighting Integration</div>
+          <div class="item-desc">Skoring mempertimbangkan tingkat konversi historis & kualitas asal sekolah pendaftar.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Shareable Prediction Card</div>
+          <div class="item-desc">Fitur unduh kartu prediksi kelayakan beasiswa awal untuk dibagikan ke media sosial.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat6">
+      <div class="branch-header">
+        <span class="branch-icon">📝</span>
+        <span class="branch-title">6. Langkah Selanjutnya (Prototyping)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Define Weighting Criteria</div>
+          <div class="item-desc">Merumuskan formula bobot antara nilai rapor, asal sekolah & jalur masuk bersama tim.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Model Training & Testing</div>
+          <div class="item-desc">Melatih model klasifikasi dengan Python (Pandas & Scikit-learn) agar hasil akurat.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflective-box">
+      <span>💭 Refleksi:</span>"Bagaimana memastikan algoritma skoring berbasis nilai rapor ini tetap adil bagi siswa dari berbagai sekolah yang berbeda?"
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 3: DASHBOARD ===================== -->
+<div class="map-container t3" id="map3">
+  <div class="hub">
+    <div class="hub-card">
+      <div class="hub-icon">📡</div>
+      <div class="hub-title">Inovasi 3 · Dashboard Tracking</div>
+      <div class="hub-name">ITSB REAL-TIME ADMISSION TRACKER</div>
+    </div>
+  </div>
+  <div class="divider-connector"></div>
+  <div class="branches">
+
+    <div class="branch-card cat1">
+      <div class="branch-header">
+        <span class="branch-icon">⚡</span>
+        <span class="branch-title">1. Teknologi Pintar (AI & Automation)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Auto-Sync Data Pipeline</div>
+          <div class="item-desc">FastAPI otomatis menarik data pendaftar dari formulir/chatbot ke database terpusat.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Smart Missing-Document Alert</div>
+          <div class="item-desc">Sistem otomatis mendeteksi berkas kosong & memberi tanda peringatan di dashboard.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Automated Report Generator</div>
+          <div class="item-desc">Laporan berkala otomatis dikonversi menjadi PDF/Excel untuk diserahkan ke manajemen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat2">
+      <div class="branch-header">
+        <span class="branch-icon">🎯</span>
+        <span class="branch-title">2. Fitur Interaktif (Engagement)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Live Application Tracker</div>
+          <div class="item-desc">Pelacakan status berkas transparan ("Diterima", "Dinilai", "Revisi") bagi siswa.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Multi-Filter Dashboard</div>
+          <div class="item-desc">Filter data berdasarkan sekolah, jalur masuk, dan status dokumen pendaftar.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">One-Click WhatsApp Follow-up</div>
+          <div class="item-desc">Tombol langsung di dashboard untuk kirim pengingat ke pendaftar yang belum lengkap.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat3">
+      <div class="branch-header">
+        <span class="branch-icon">📱</span>
+        <span class="branch-title">3. Antarmuka & UX (UI/UX)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Visual Registration Funnel</div>
+          <div class="item-desc">Grafik corong interaktif memantau jumlah siswa dari pengisian formulir hingga pembayaran.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">School Conversion Heatmap</div>
+          <div class="item-desc">Visualisasi warna menampilkan asal sekolah dengan tingkat pendaftar berkualitas tertinggi.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Dual-View Portal</div>
+          <div class="item-desc">Antarmuka terpisah untuk tim marketing internal dan halaman lacak status ringkas siswa.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat4">
+      <div class="branch-header">
+        <span class="branch-icon">👤</span>
+        <span class="branch-title">4. Konten Personalisasi</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Custom Marketing Workspace</div>
+          <div class="item-desc">Tampilan dashboard disesuaikan per petugas marketing berdasarkan wilayah kunjungan.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Scheduled Follow-up Notification</div>
+          <div class="item-desc">Notifikasi WhatsApp otomatis ke pendaftar setelah N hari belum melengkapi berkas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat5">
+      <div class="branch-header">
+        <span class="branch-icon">👥</span>
+        <span class="branch-title">5. Aspek Sosial & Komunitas</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">School Performance Rank</div>
+          <div class="item-desc">Papan peringkat kontribusi sekolah untuk evaluasi strategi kunjungan tim marketing.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Peer Tracking Companion</div>
+          <div class="item-desc">Mahasiswa aktif dapat memantau kemajuan berkas "adik asuh" untuk membantu bimbingan.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-card cat6">
+      <div class="branch-header">
+        <span class="branch-icon">📝</span>
+        <span class="branch-title">6. Langkah Selanjutnya (Prototyping)</span>
+      </div>
+      <div class="branch-items">
+        <div class="item">
+          <div class="item-name">Database Schema Architecture</div>
+          <div class="item-desc">Merancang struktur tabel PostgreSQL/Supabase untuk riwayat tracking status pendaftaran.</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Interface Development</div>
+          <div class="item-desc">Membuat mockup web dashboard di Streamlit atau Plotly Dash untuk diuji tim marketing.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflective-box">
+      <span>💭 Refleksi:</span>"Bagaimana dashboard ini bisa mengubah data pendaftaran yang rumit menjadi laporan instan yang mudah dipahami oleh atasan?"
+    </div>
+
+  </div>
+</div>
+
+<script>
+function switchTab(n) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.map-container').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  document.getElementById('map'+n).classList.add('active');
+}
+</script>
+</body>
+</html>
